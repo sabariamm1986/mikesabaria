@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>To-do</title>
+<style>
+  body { font: 16px system-ui, sans-serif; max-width: 30rem; margin: 2rem auto; padding: 0 1rem; }
+  li { display: flex; gap: .5rem; align-items: center; padding: .25rem 0; }
+  li label { flex: 1; }
+  li:has(:checked) label { text-decoration: line-through; color: #777; }
+</style>
+</head>
+<body>
+<h1>To-do</h1>
+<form id="add">
+  <label for="text">New item</label>
+  <input id="text" required autocomplete="off">
+  <button>Add</button>
+</form>
+<ul id="list"></ul>
+<script>
+  const KEY = "todos";
+  let todos = JSON.parse(localStorage.getItem(KEY) || "[]");
+  const list = document.getElementById("list");
+
+  function render() {
+    localStorage.setItem(KEY, JSON.stringify(todos));
+    list.replaceChildren(...todos.map((t, i) => {
+      const li = document.createElement("li");
+      li.innerHTML = `<input type="checkbox" id="t${i}"><label for="t${i}"></label><button>Delete</button>`;
+      li.querySelector("label").textContent = t.text; // textContent: user text never parsed as HTML
+      const box = li.querySelector("input");
+      box.checked = t.done;
+      box.onchange = () => { t.done = box.checked; render(); };
+      li.querySelector("button").onclick = () => { todos.splice(i, 1); render(); };
+      return li;
+    }));
+  }
+
+  document.getElementById("add").onsubmit = e => {
+    e.preventDefault();
+    const input = document.getElementById("text");
+    const text = input.value.trim();
+    input.value = "";
+    if (!text) return;
+    todos.push({ text, done: false });
+    render();
+  };
+  render();
+</script>
+</body>
+</html>
